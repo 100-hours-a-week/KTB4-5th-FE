@@ -8,6 +8,7 @@ import {
   isCsrfProtectedRequest,
   refreshCsrfToken,
 } from "./csrf";
+import { InvalidResponseError } from "./invalid-response-error";
 import { isApiResponse, readProblem } from "./response-parsing";
 import { SessionExpiredError } from "./session-expired-error";
 import { refreshSession } from "./token-refresh";
@@ -144,12 +145,19 @@ async function readJsonBody<T>(
     response.status === 205 ||
     options.method?.toUpperCase() === "HEAD"
   ) {
-    throw new TypeError("JSON 응답을 기대했지만 본문이 없습니다.");
+    throw new InvalidResponseError("JSON 응답을 기대했지만 본문이 없습니다.");
   }
 
-  const value: unknown = await response.json();
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch (cause) {
+    throw new InvalidResponseError("JSON 응답을 해석할 수 없습니다.", {
+      cause,
+    });
+  }
   if (!isApiResponse(value)) {
-    throw new TypeError("API 성공 응답 형식이 올바르지 않습니다.");
+    throw new InvalidResponseError("API 성공 응답 형식이 올바르지 않습니다.");
   }
 
   return value as ApiResponse<T>;
@@ -203,7 +211,7 @@ export async function requestNoContent(
     response.status !== 205 &&
     options.method?.toUpperCase() !== "HEAD"
   ) {
-    throw new TypeError(
+    throw new InvalidResponseError(
       "본문 없는 응답을 기대했지만 다른 성공 상태를 받았습니다.",
     );
   }
