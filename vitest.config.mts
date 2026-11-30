@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
@@ -19,6 +19,7 @@ export default defineConfig({
     },
   },
   test: {
+    exclude: [...configDefaults.exclude, ".claude/**"],
     projects: [
       {
         extends: true,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError } from "@/shared/api";
+import { ApiError, InvalidResponseError } from "@/shared/api";
 
 import { getIngredientReadError } from "./ingredient-read-error";
 
@@ -38,4 +38,14 @@ it.each([400, 422])("잘못된 주소 오류 %s는 냉장고로 복귀한다", (
   expect(getIngredientReadError(apiError(status), "detail").action).toBe(
     "refrigerator",
   );
+});
+
+it("응답 형식 오류는 다시 시도 대신 새로고침으로 안내한다", () => {
+  const presentation = getIngredientReadError(
+    new InvalidResponseError("API 성공 응답 형식이 올바르지 않습니다."),
+    "detail",
+  );
+
+  expect(presentation.action).toBe("reload");
+  expect(presentation.title).not.toMatch(/네트워크|인터넷/);
 });

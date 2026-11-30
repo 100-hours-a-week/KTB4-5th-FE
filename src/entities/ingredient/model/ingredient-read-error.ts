@@ -1,11 +1,15 @@
-import { ApiError, SessionExpiredError } from "@/shared/api";
+import {
+  ApiError,
+  InvalidResponseError,
+  SessionExpiredError,
+} from "@/shared/api";
 
 export type IngredientReadResource = "detail" | "list";
 
 type IngredientReadErrorPresentation = {
   title: string;
   description?: string;
-  action: "retry" | "refrigerator" | "login" | "redirecting";
+  action: "retry" | "reload" | "refrigerator" | "login" | "redirecting";
 };
 
 export function getIngredientReadError(
@@ -68,6 +72,14 @@ export function getIngredientReadError(
         action: "retry",
       };
     }
+  }
+
+  if (error instanceof InvalidResponseError) {
+    return {
+      title: "재고 정보를 읽지 못했어요",
+      description: "새로고침해도 계속되면 버그 리포트를 보내 주세요",
+      action: "reload",
+    };
   }
 
   if (error instanceof TypeError) {

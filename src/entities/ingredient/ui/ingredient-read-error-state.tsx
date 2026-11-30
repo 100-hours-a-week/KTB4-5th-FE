@@ -55,6 +55,14 @@ export function IngredientReadErrorState({
             ? `${cooldownSeconds}초 후 다시 시도`
             : "다시 시도"}
       </button>
+    ) : action === "reload" ? (
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className={asyncViewActionClassName}
+      >
+        새로고침
+      </button>
     ) : (
       <AppLink
         href={action === "login" ? routes.login : routes.refrigerator}

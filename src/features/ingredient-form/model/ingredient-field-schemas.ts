@@ -52,7 +52,7 @@ export const ingredientQuantitySchema = z
     const quantity = Number(value);
 
     if (!Number.isInteger(quantity) || quantity < INGREDIENT_QUANTITY_MIN) {
-      ctx.addIssue({ code: "custom", message: "수량을 입력해주세요" });
+      ctx.addIssue({ code: "custom", message: "1 이상 정수로 입력해주세요" });
       return;
     }
 
