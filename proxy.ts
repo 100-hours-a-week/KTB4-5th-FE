@@ -31,6 +31,8 @@ function isSignupPath(pathname: string): boolean {
 }
 
 export function proxy(request: NextRequest) {
+  if (process.env.NEXT_PUBLIC_MSW_FULL === "true") return NextResponse.next();
+
   if (isSignupPath(request.nextUrl.pathname)) {
     return request.cookies.has(REGISTRATION_TOKEN_COOKIE_NAME)
       ? NextResponse.next()

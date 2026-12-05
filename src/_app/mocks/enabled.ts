@@ -16,7 +16,8 @@ const MSW_PREFERENCE_KEY = "msw";
 export function isMswActive() {
   if (!isMswEnabled()) return false;
 
-  const isLocalDev = process.env.NODE_ENV === "development";
+  const isOnByDefault =
+    process.env.NODE_ENV === "development" || isMswFullEnabled();
 
   try {
     const preference = new URLSearchParams(window.location.search).get("msw");
@@ -24,8 +25,8 @@ export function isMswActive() {
       localStorage.setItem(MSW_PREFERENCE_KEY, preference);
     }
     const stored = localStorage.getItem(MSW_PREFERENCE_KEY);
-    return stored === null ? isLocalDev : stored === "on";
+    return stored === null ? isOnByDefault : stored === "on";
   } catch {
-    return isLocalDev;
+    return isOnByDefault;
   }
 }
