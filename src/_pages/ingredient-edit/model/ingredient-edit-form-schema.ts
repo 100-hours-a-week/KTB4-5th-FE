@@ -60,6 +60,10 @@ export function createIngredientEditFormSchema(
         .string()
         .superRefine((name, ctx) => {
           if (name === initialName && name.trim() && name.length <= 100) return;
+          if (normalizeIngredientName(name) === "") {
+            ctx.addIssue({ code: "custom", message: "1~10자로 입력해주세요" });
+            return;
+          }
           const result = ingredientNameSchema.safeParse(name);
           if (!result.success) {
             ctx.addIssue({
