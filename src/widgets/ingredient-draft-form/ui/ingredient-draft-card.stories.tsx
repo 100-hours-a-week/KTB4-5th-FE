@@ -1,29 +1,8 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import type { ReactNode } from "react";
-import { FormProvider, useForm } from "react-hook-form";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
-import {
-  createEmptyDraft,
-  ingredientDraftFormSchema,
-  type IngredientDraftFormInput,
-  type IngredientDraftFormValues,
-} from "../model/ingredient-draft-form-schema";
+import { DraftForm, pickToday } from "./draft-form-decorator";
 import { IngredientDraftCard } from "./ingredient-draft-card";
-
-function DraftForm({ children }: { children: ReactNode }) {
-  const form = useForm<
-    IngredientDraftFormInput,
-    unknown,
-    IngredientDraftFormValues
-  >({
-    resolver: zodResolver(ingredientDraftFormSchema),
-    mode: "onChange",
-    defaultValues: { drafts: [createEmptyDraft()] },
-  });
-  return <FormProvider {...form}>{children}</FormProvider>;
-}
 
 const meta = {
   title: "widgets/ingredient-draft-form/IngredientDraftCard",
@@ -80,3 +59,46 @@ export const QuantityOverMaxShowsHelper = quantityHelperStory(
   "150",
   "100개까지 입력할 수 있어요",
 );
+
+export const NameClearedShowsHelper: Story = {
+  play: async ({ canvas }) => {
+    const name = canvas.getByRole("textbox", { name: /이름/ });
+    await userEvent.type(name, "우유");
+    await userEvent.clear(name);
+    await expect(
+      await canvas.findByText("재료 이름을 입력해주세요"),
+    ).toBeVisible();
+  },
+};
+
+export const QuantityAndWeightEmptyShowsHelper: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: /카테고리/ }),
+      "유제품",
+    );
+    await userEvent.type(canvas.getByRole("textbox", { name: /이름/ }), "우유");
+    await pickToday(userEvent, canvas, within(document.body));
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "수량" }),
+      "1{backspace}",
+    );
+    await expect(
+      await canvas.findByText("수량 또는 무게를 입력해주세요"),
+    ).toBeVisible();
+  },
+};
+
+export const QuantityLocksWeight: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "수량" }), "2");
+    await expect(canvas.getByRole("textbox", { name: "무게" })).toBeDisabled();
+  },
+};
+
+export const WeightLocksQuantity: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "무게" }), "500");
+    await expect(canvas.getByRole("textbox", { name: "수량" })).toBeDisabled();
+  },
+};
