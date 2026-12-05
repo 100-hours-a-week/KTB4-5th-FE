@@ -269,3 +269,42 @@ describe("CSRF API integration", () => {
     ).toHaveLength(1);
   });
 });
+
+describe("응답 형식 오류", () => {
+  it("성공 응답이 ApiResponse 형식이 아니면 InvalidResponseError를 던진다", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ items: [] }))),
+    );
+    const { InvalidResponseError } = await import("./invalid-response-error");
+
+    const error = await request("/items").catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(InvalidResponseError);
+    expect(error).not.toBeInstanceOf(TypeError);
+  });
+
+  it("성공 응답 본문이 JSON이 아니면 InvalidResponseError를 던진다", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html>점검 중</html>")),
+    );
+    const { InvalidResponseError } = await import("./invalid-response-error");
+
+    const error = await request("/items").catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(InvalidResponseError);
+  });
+
+  it("네트워크 연결 실패는 그대로 TypeError로 남는다", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+    const { InvalidResponseError } = await import("./invalid-response-error");
+
+    const error = await request("/items").catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(TypeError);
+    expect(error).not.toBeInstanceOf(InvalidResponseError);
+  });
+});

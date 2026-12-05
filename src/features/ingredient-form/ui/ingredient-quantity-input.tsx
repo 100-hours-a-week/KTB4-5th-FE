@@ -8,8 +8,6 @@ import {
   INGREDIENT_QUANTITY_MIN,
 } from "@/shared/config";
 
-import { sanitizeIntegerInput } from "../lib/sanitize-integer-input";
-
 interface IngredientQuantityInputProps {
   id: string;
   name: string;
@@ -21,8 +19,6 @@ interface IngredientQuantityInputProps {
   onBlur: () => void;
   disabled?: boolean;
 }
-
-const QUANTITY_MAX_LENGTH = String(INGREDIENT_QUANTITY_MAX).length;
 
 const CONTROL_BASE_CLASS_NAME =
   "flex h-10 w-full items-center gap-1.5 border-b-[1.5px] px-0.5 text-left";
@@ -62,19 +58,13 @@ export function IngredientQuantityInput({
         ref={inputRef}
         name={name}
         type="text"
-        // 숫자 키패드만 띄우고 소수점·부호는 입력 필터에서 막는다.
         inputMode="numeric"
         autoComplete="off"
-        maxLength={QUANTITY_MAX_LENGTH}
         min={INGREDIENT_QUANTITY_MIN}
         max={INGREDIENT_QUANTITY_MAX}
         placeholder={disabled ? "입력 불가" : "0"}
         value={value}
-        onChange={(event) =>
-          onValueChange(
-            sanitizeIntegerInput(event.target.value, QUANTITY_MAX_LENGTH),
-          )
-        }
+        onChange={(event) => onValueChange(event.target.value)}
         onBlur={onBlur}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
