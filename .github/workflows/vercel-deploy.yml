@@ -1,0 +1,31 @@
+name: Vercel 배포
+
+on:
+  push:
+    branches: [portfolio]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Vercel prod 배포
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Vercel 배포
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "VERCEL_TOKEN Secret을 등록하세요."; exit 1; }
+          url=$(npx --yes vercel@68.0.0 deploy --prod --yes --token="$VERCEL_TOKEN")
+          echo "배포 완료: $url" >> "$GITHUB_STEP_SUMMARY"
